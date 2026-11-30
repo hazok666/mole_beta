@@ -660,7 +660,7 @@ function newRun(stage, carry){
     Object.assign(S.moe, { y: y0, prevY: y0, grind: s0, state: 'ride', grounded: false });
   }
   if (gameMode === 'story' && st === STORE){ const L = LEVELS[STORE].len; S.forced = S.forced.filter(f => f.k !== 'goldvent' && f.k !== 'goldbench' && f.k !== 'goldrun');   // both pairs of gold high-tops are in the shoe salon
-    [0.69, 0.745].forEach(f => S.forced.push({ x: L * f, k: 'stgold' })); [0.325, 0.39].forEach(f => S.forced.push({ x: L * f, k: 'stesc' })); S.forced.push({ x: L * 0.355, k: 'stquiet' }); S.forced.push({ x: L * 0.84, k: 'stpiano' });
+    [0.69, 0.745].forEach(f => S.forced.push({ x: L * f, k: 'stgold' })); S.forced.push({ x: L * 0.355, k: 'stquiet' }); S.forced.push({ x: L * 0.84, k: 'stpiano' });
     S.forced.sort((a, b) => a.x - b.x); S.stDeco = null; S.piano = null; S.stFg = []; S.notes = []; S.bagT = 0; }
   if (gameMode === 'story' && st === SEWER){ const L = LEVELS[SEWER].len; S.forced.forEach(f => { if (f.k === 'goldrun') f.k = 'goldvent'; });   // no pigeons down here: the second pair of gold high-tops comes off a steam vent too
   [0.2, 0.5, 0.8].forEach(f => S.forced.push({ x: L * f, k: 'sturt' })); [0.42, 0.7].forEach(f => S.forced.push({ x: L * f, k: 'splank' })); [0.2, 0.37, 0.53, 0.66, 0.85].forEach(f => S.forced.push({ x: L * f, k: 'ssteam' })); S.forced.sort((a, b) => a.x - b.x); S.swim = [0.18, 0.46, 0.78].map(f => ({ k: 'gator', x: L * f + W, vx: -55 })).concat([{ k: 'fin', x: L * 0.6 + W, vx: -55 }]); S.swimNext = 600; }
@@ -1223,7 +1223,6 @@ function tutorial(wx){
   if (!TUT.tram && S.stage === TRAM && S.camX > 150) return tip('tram', 'RIDE THE CABLE. FALL OFF AND A CABIN ROOF CATCHES YOU');
   if (!TUT.tramBal && S.stage === TRAM && S.moe.grind && S.moe.grind.type === 'tcable' && (S.bal || 0) > 0.3) return tip('tramBal', 'WOBBLING? HOP TO FIND YOUR BALANCE');
   if (!TUT.tramGap && S.stage === TRAM && S.moe.grind && S.moe.grind.type === 'tcab') return tip('tramGap', 'ON A ROOF: JUMP THE GAP, THE HANGER TAKES YOU BACK UP');
-  if (!TUT.store && S.stage === STORE && S.objs.some(o => o.type === 'stesc' && o.x - wx > 60 && o.x - wx < 400)) return tip('store', 'JUMP ON THE HANDRAIL AND RIDE IT UP');
   if (!TUT.sewer && S.stage === SEWER && S.gaps.some(g => g.a - wx > 80 && g.a - wx < 380)) return tip('sewer', 'MIND THE GAPS. FALL IN THE WATER AND IT\'S OVER');
   if (!TUT.fall && S.stage === ROOF && S.gaps.some(g => g.a - wx > 80 && g.a - wx < 380)) return tip('fall', 'UP HERE THERE ARE NO AWNINGS. MISS A GAP AND IT\'S OVER');
 }
@@ -2846,7 +2845,7 @@ function stSpawn(x, v, g){
   if (z === 0){ for (let i = 0; i < 4; i++) token(x + 80 + i * 40, GROUND - 21); return 260; }
   if (z === 1) return r < 0.45 ? stStill(x, v, g, 'st_perf', 22, 58) : r < 0.8 ? stShopper(x, v, g) : stCase(x, v, g);
   if (z === 2) return r < 0.4 ? stWalker(x, v, g, 'st_guard', -34, 26, 62) : r < 0.65 ? stStill(x, v, g, 'st_vase', 20, 46, { v: S.rng() < 0.5 ? 0 : 1 }) : r < 0.85 ? stCase(x, v, g) : stShopper(x, v, g);
-  if (z === 3) return stShopper(x, v, g);
+  if (z === 3) return S.rng() < 0.6 ? stShopper(x, v, g) : stCase(x, v, g);
   if (z === 4){ if (r < 0.35) return stWalker(x, v, g, 'st_rack', -40, 56, 56); if (r < 0.65){ const a = stStill(x, v, g, 'st_mann', 22, 62, { v: Math.floor(S.rng() * 3) }); return a + stStill(x + a, v, 30, 'st_mann', 22, 62, { live: true }); } return r < 0.85 ? stShopper(x, v, g) : stWalker(x, v, g, 'st_gift', -26, 30, 66); }
   if (z === 5) return r < 0.4 ? stStill(x, v, g, 'st_walk', 24, 62) : r < 0.7 ? stShopper(x, v, g) : stWalker(x, v, g, 'st_gift', -26, 30, 66);
   if (z === 6) return r < 0.4 ? stStill(x, v, g, 'st_box', 30, 58, { v: 0 }) : r < 0.65 ? stStill(x, v, g, 'st_box', 22, 74, { v: 1 }) : stShopper(x, v, g);
