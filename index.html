@@ -2586,12 +2586,14 @@ function drawLandmark(layer){
   } else if (S.stage === PARK && layer === 'front'){   // the facade to the right of the door: Moe disappears inside
     const dx = lx + W - SX0, D = ST_META.pk_store.door, st = SPR.pk_store; if (st && st.img) ctx.drawImage(st.img, D + 4, 0, st.w - D - 4, st.h, dx + 4, GROUND + 4 - st.h, st.w - D - 4, st.h);
   } else if (S.stage === STORE && layer === 'back'){   // the way out: tall brass doors onto the street
-    const dx = lx + 300, mx = S.moe.sx, fr = mx > dx - 34 ? 2 : mx > dx - 80 ? 1 : 0; spr('st_exit' + fr, dx, GROUND + 2);
+    const dx = lx + 300, mx = S.moe.sx, fr = mx > dx - 34 ? 2 : mx > dx - 80 ? 1 : 0;
+    { const x0 = Math.round(dx - 86); if (x0 < W){ stEndWall(x0, dx, true); stColumn(x0, GROUND + 2, 1); } }   // the store's end wall: cream plaster, wood panelling, a mirror column hiding its edge
+    spr('st_exit' + fr, dx, GROUND + 2);
     if (fr === 2 && !S.bagT) S.bagT = S.t;
     if (S.bagT){ const t = S.t - S.bagT; for (let i = 0; i < 5; i++){ const vx = 70 + i * 34, vy = -260 + i * 30, x = dx + 10 + vx * t, y = GROUND - 60 + vy * t + 520 * t * t; if (y < H + 20){ ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(t * (3 + i)); const b = SPR['st_bag' + i]; if (b && b.img) ctx.drawImage(b.img, -b.w / 2, -b.h / 2); ctx.restore(); } } }
     if (S.mode !== 'clear') text('EXIT', dx, GROUND - 146, 8, Math.floor(S.anim * 3) % 2 ? '#f5c542' : '#f4f1ea', 'center');
   } else if (S.stage === STORE && layer === 'front'){   // the wall beyond the doors hides Moe as he goes through
-    const dx = lx + 300, x0 = dx + 34; R(x0, 0, W + 40, ST_F0 + 1, '#e6d6c0'); R(x0, 0, 6, ST_F0 + 1, '#b8a48a'); R(x0, 40, W + 40, 3, '#c8b496'); R(x0, ST_F0 - 18, W + 40, 18, '#cbb89c');   // the store's end wall beyond the doors
+    const dx = lx + 300, x0 = dx + 37; if (x0 < W){ ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, W + 40, H); ctx.clip(); stEndWall(dx - 86, dx, false); ctx.restore(); R(x0, 26, 3, ST_F0 - 24, '#8a6a44'); }   // the store's end wall beyond the doors
   } else if (S.stage === ROOF && layer === 'back'){
     drawGarden(lx);
   } else if (S.stage === 1){
@@ -2955,6 +2957,14 @@ function stMid(){   // the middle row: mirror columns, displays, mannequins and 
     const nm = pool[h1(n * 19 + 5) % pool.length]; out.push({ u, nm, st: h1(n * 7) % 8 }); u += 58 + h1(n * 13) % 70; }
   return (S.stMid = out);
 }
+function stEndWall(x0, dx, back){   // the wall at the end of the hall, drawn the same behind the doors and in front of Moe beyond them
+  const wr = W + 40, fl = GROUND + 2;
+  R(x0, 0, wr - x0, fl, '#efe4cf'); R(x0, 0, wr - x0, 30, '#d9c8a8'); R(x0, 30, wr - x0, 3, '#b89a6e');
+  for (let x = x0 + 30; x < wr; x += 64){ R(x - 4, 24, 8, 3, '#fff3c8'); }
+  R(x0, fl - 48, wr - x0, 48, '#c9a77a'); R(x0, fl - 50, wr - x0, 3, '#a88456'); R(x0, fl - 4, wr - x0, 4, '#8a6a44');
+  for (let x = dx + 70; x < wr; x += 52){ R(x, fl - 42, 40, 32, '#bf9c6e'); R(x + 2, fl - 40, 36, 28, '#d0b083'); R(x, 44, 40, fl - 104, '#e2d2b4'); R(x + 2, 46, 36, fl - 108, '#f3eadb'); }
+  R(dx - 46, fl - 150, 92, 150, '#8a6a44'); R(dx - 42, fl - 146, 84, 146, '#5a4430');
+  if (back){ const u = SPR.st_urn0; if (u && u.img) drawScaled(u, dx - 72 - Math.round(u.w * 0.4), fl, 0.8, false); } }
 function stColumn(cx, yb, k){   // a mirror-clad column standing on the floor and running up into the ceiling
   const sp = SPR.st_mcol; if (!sp || !sp.img) return; const w = Math.round(sp.w * k), cap = Math.round(sp.h * 0.12), x = cx - (w >> 1);
   ctx.drawImage(sp.img, 0, sp.h * 0.12, sp.w, sp.h * 0.88, x, yb - sp.h * 0.88 * k, w, sp.h * 0.88 * k);
