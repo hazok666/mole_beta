@@ -660,7 +660,7 @@ function newRun(stage, carry){
     Object.assign(S.moe, { y: y0, prevY: y0, grind: s0, state: 'ride', grounded: false });
   }
   if (gameMode === 'story' && st === STORE){ const L = LEVELS[STORE].len; S.forced = S.forced.filter(f => f.k !== 'goldvent' && f.k !== 'goldbench' && f.k !== 'goldrun');   // both pairs of gold high-tops are in the shoe salon
-    [0.69, 0.745].forEach(f => S.forced.push({ x: L * f, k: 'stgold' })); [0.33, 0.395].forEach(f => S.forced.push({ x: L * f, k: 'stfount' })); S.forced.push({ x: L * 0.84, k: 'stpiano' }); [[0.24, 'stvault'], [0.47, 'stchamp'], [0.505, 'strush'], [0.6, 'stcar'], [0.715, 'strush'], [0.8, 'sthorse']].forEach(([f, k]) => S.forced.push({ x: L * f, k }));
+    [0.69, 0.745].forEach(f => S.forced.push({ x: L * f, k: 'stgold' })); [0.33, 0.395].forEach(f => S.forced.push({ x: L * f, k: 'stfount' })); S.forced.push({ x: L * 0.84, k: 'stpiano' }); [[0.24, 'stvault'], [0.455, 'stchamp'], [0.53, 'stchamp'], [0.505, 'strush'], [0.6, 'stcar'], [0.715, 'strush'], [0.8, 'sthorse']].forEach(([f, k]) => S.forced.push({ x: L * f, k }));
     S.forced.sort((a, b) => a.x - b.x); S.stFar = null; S.stMid = null; S.stCnt = null; S.balSeq = null; S.balWalk = null; S.balFB = null; S.stDeck = null; S.stStaffN = 0; S.stSeen = []; S.stUsed = {}; S.piano = null; S.stFg = []; S.notes = []; S.flying = []; S.bagT = 0; S.stLand = 0; S.mnqD = null; S.tvCv = null; }
   if (gameMode === 'story' && st === SEWER){ const L = LEVELS[SEWER].len; S.forced.forEach(f => { if (f.k === 'goldrun') f.k = 'goldvent'; });   // no pigeons down here: the second pair of gold high-tops comes off a steam vent too
   [0.2, 0.5, 0.8].forEach(f => S.forced.push({ x: L * f, k: 'sturt' })); [0.42, 0.7].forEach(f => S.forced.push({ x: L * f, k: 'splank' })); [0.2, 0.37, 0.53, 0.66, 0.85].forEach(f => S.forced.push({ x: L * f, k: 'ssteam' })); S.forced.sort((a, b) => a.x - b.x); S.swim = [0.18, 0.46, 0.78].map(f => ({ k: 'gator', x: L * f + W, vx: -55 })).concat([{ k: 'fin', x: L * 0.6 + W, vx: -55 }]); S.swimNext = 600; }
@@ -2887,8 +2887,8 @@ function stGlass(x, y, w, h){   // see-through glass: a pale blue tint with the 
   ctx.globalAlpha = 0.28; R(x, y, w, h, '#bfe0ec'); ctx.globalAlpha = 0.5; ctx.fillStyle = '#ffffff';
   for (let k = 0; k < 2; k++){ const sx = x + 6 + k * Math.max(10, w * 0.45); for (let i = 0; i < Math.min(h, 16); i++) ctx.fillRect(Math.round(sx + i * 0.8), y + h - 2 - i, 2, 1); }
   ctx.globalAlpha = 1; }
-function stCase(x, v, g){ S.stLand = 1; const n = 3 + Math.floor(S.rng() * 2), b = obj('stcase', x + g, { v: 2, w: 134 }); b.top = GROUND - OB.stcase.h;   // a glass counter to grind, things for sale on top of it
-  b.reg = S.rng() < 0.35; const nn = b.reg ? 2 : n; b.wares = []; for (let i = 0; i < nn; i++) b.wares.push({ k: Math.floor(S.rng() * ST_META.wares), dx: 16 + i * ((b.reg ? 56 : 102) / (nn - 1 || 1)) }); token(b.x + b.w / 2, b.top - 50); return g + b.w + 70; }
+function stCase(x, v, g){ S.stLand = 1; const n = 5 + Math.floor(S.rng() * 2), b = obj('stcase', x + g, { v: 2, w: 134 }); b.top = GROUND - OB.stcase.h;   // a glass counter to grind, things for sale on top of it
+  b.reg = S.rng() < 0.35; const nn = b.reg ? 4 : n; b.wares = []; for (let i = 0; i < nn; i++) b.wares.push({ k: Math.floor(S.rng() * ST_META.wares), dx: 12 + i * ((b.reg ? 70 : 110) / (nn - 1 || 1)) }); token(b.x + b.w / 2, b.top - 50); return g + b.w + 70; }
 function stBeams(o){ return ((S.t * 0.45 + o.ph) % 1) < 0.5; }
 function storeTick(){
   if (S.stage !== STORE || gameMode !== 'story') return;
@@ -2991,8 +2991,8 @@ function stCounters(){   // groups of glass counters along the aisle: different 
     if (Math.abs(u / ST_CPF - L * 0.84 - 700) < 800){ u += 300; continue; }   // open floor around the big piano
     if (z === 7 && !out.some(g => g.toy)){ out.push({ u, w: 470, toy: 1, pcs: [], staff: -1 }); u += 470 + 260 + h1(n * 7) % 300; continue; }   // the toy department: podiums, a train set and balloons under a TOYLAND banner
     const pcs = [], np = 1 + h1(n * 5) % 3; let w = 0;
-    for (let k = 0; k < np; k++){ const nm = h1(n * 9 + k) % 3 === 2 ? 'st_cnt2' : 'st_cnt0', sp = SPR[nm]; if (!sp) break; pcs.push({ nm, x: w, wares: [deck(wd, ST_META.wares), deck(wd, ST_META.wares), deck(wd, ST_META.wares)] }); w += sp.w - 2; }
-    const ce = SPR.st_cnt1; if (ce){ pcs.push({ nm: 'st_cnt1', x: w, wares: [deck(wd, ST_META.wares)] }); w += ce.w - 2; }
+    for (let k = 0; k < np; k++){ const nm = h1(n * 9 + k) % 3 === 2 ? 'st_cnt2' : 'st_cnt0', sp = SPR[nm]; if (!sp) break; pcs.push({ nm, x: w, wares: [0, 1, 2, 3, 4].map(() => deck(wd, ST_META.wares)) }); w += sp.w - 2; }
+    const ce = SPR.st_cnt1; if (ce){ pcs.push({ nm: 'st_cnt1', x: w, wares: [deck(wd, ST_META.wares), deck(wd, ST_META.wares)] }); w += ce.w - 2; }
     const staff = (h1(n * 17 + 3) % 5 < 2) ? deck(sd, 8) : -1;
     out.push({ u, w, pcs, staff, sx: 12 + h1(n * 3) % Math.max(1, w - 40), lamp: h1(n * 11) % 2, reg: h1(n * 23) % 3 === 0 });
     u += w + 520 + h1(n * 7) % 900; }
@@ -3097,7 +3097,8 @@ function drawStoreWall(){
     if (g.staff >= 0){ const fr = Math.abs(gx + g.sx - ms) < 70 && S.mode === 'play' ? 1 : 0, sp = SPR['st_staff' + g.staff + '_' + fr]; if (sp && sp.img) ctx.drawImage(sp.img, gx + g.sx, ST_CB - 4 - sp.h); }
     for (const p of g.pcs){ const sp = SPR[p.nm]; if (!sp || !sp.img) continue; const x = gx + p.x, top = ST_CB - sp.h;
       ctx.drawImage(sp.img, x, top); stGlass(x + 3, top + 3, sp.w - 6, ST_META.cnt.floor - 4); const fl = top + ST_META.cnt.floor, slots = p.wares.length;
-      p.wares.forEach((wi, j) => { const wp = SPR['st_ware' + wi]; if (wp && wp.img) ctx.drawImage(wp.img, Math.round(x + 6 + (j + 0.5) * (sp.w - 12) / slots - wp.w / 2), fl - wp.h); }); }
+      p.wares.forEach((wi, j) => { const wp = SPR['st_ware' + wi]; if (wp && wp.img) ctx.drawImage(wp.img, Math.round(x + 6 + (j + 0.5) * (sp.w - 12) / slots - wp.w / 2), fl - wp.h); });
+      for (let j = 0; j < slots; j += 2){ const wp = SPR['st_ware' + p.wares[(j + 1) % slots]]; if (wp && wp.img) ctx.drawImage(wp.img, Math.round(x + 6 + (j + 0.5) * (sp.w - 12) / slots - wp.w / 2), top + 2 - wp.h); } }   // more on display on top of the glass
     const lp = SPR.st_lamp, p0 = g.pcs[0], s0 = p0 && SPR[p0.nm]; if (lp && lp.img && s0 && g.lamp){ ctx.drawImage(lp.img, gx + 6, ST_CB - s0.h - lp.h + 2); }
     const rg = SPR.st_reg; if (rg && rg.img && s0 && g.reg) ctx.drawImage(rg.img, gx + g.w - rg.w - 10, ST_CB - s0.h - rg.h + 2); }
   ctx.globalAlpha = 0.16; R(0, 0, W, ST_CB + 2, '#24142c'); ctx.globalAlpha = 1;   // and a lighter one over the counter row behind the aisle
