@@ -2937,7 +2937,7 @@ function stFar(){
   const M = ST_META.far, L = LEVELS[STORE].len, out = [], want = [9, 0, 0, 9, 1, 2, 9, 2, 9]; let u = -W, a = -1, b = -1, n = 0;
   while (u < L * 0.3 + W * 2){ const z = stZone((u + W / 2) / 0.3), d = want[z], pool = [];
     for (let i = 0; i < M.n; i++) if (i !== a && i !== b) for (let k = 0; k < (M.dept[i] === d ? 4 : 1); k++) pool.push(i);
-    const i = pool[h1(n * 31 + 7) % pool.length]; out.push({ u, i }); u += M.w[i]; b = a; a = i; n++; }
+    const i = pool[h1(n * 31 + 7) % pool.length]; out.push({ u, i }); u += Math.round(M.w[i] * ST_FFK); b = a; a = i; n++; }
   return (S.stFar = out);
 }
 function stCounters(){   // groups of glass counters along the aisle: different wares in every case, a clerk behind some of them
@@ -2955,7 +2955,7 @@ function stCounters(){   // groups of glass counters along the aisle: different 
     u += w + 520 + h1(n * 7) % 900; }
   return (S.stCnt = out);
 }
-const ST_FB = 210, ST_MB = 262;   // where the far sales floor and the middle row stand
+const ST_FB = 210, ST_MB = 262, ST_FFK = 0.62;   // ST_FFK: the far sales floor drawn smaller than the balcony in front of it   // where the far sales floor and the middle row stand
 function stMid(){   // the middle row: mirror columns, displays, mannequins and clerks at their own small counters
   if (S.stMid) return S.stMid;
   const L = LEVELS[STORE].len, out = [], pool = ['st_mq0', 'st_mirror', 'st_bags', 'st_table0', 'st_urn1', 'st_mq1', 'st_table1', 'st_urn0', 'clerk', 'clerk']; let u = -200, n = 0;
@@ -2994,8 +2994,10 @@ function drawScaled(sp, x, yb, k, flip){ if (!sp || !sp.img) return; const w = M
 function drawStoreWall(){
   R(0, 0, W, H, '#dccab8'); R(0, ST_FB - 30, W, ST_F0 - ST_FB + 31, '#c49a8c');
   const fc = S.camX * 0.3;
-  for (let r = 0; r < 3; r++){ const y = 6 + r * 9, sp = 58 - r * 10; for (let x = -((fc * (1.2 - r * 0.2)) % sp); x < W; x += sp){ R(Math.round(x), y, 10 - r * 2, 2, '#fff3d0'); } }   // ceiling lights
-  for (const f of stFar()){ const x = Math.round(f.u - fc), sp = SPR['st_far' + f.i]; if (!sp || !sp.img || x > W || x + sp.w < 0) continue; ctx.drawImage(sp.img, x, ST_FB - sp.h); }
+  { const ct = ST_FB - Math.round(ST_META.far.h * ST_FFK) + 4; R(0, 0, W, ct, '#e2d3ba');   // the ceiling over the far floor: beams and rows of lights getting smaller toward the back
+    for (let r = 0; r < 6; r++){ const d = r / 5, y = Math.round(4 + (ct - 10) * (1 - Math.pow(1 - d, 1.6))), sp = Math.round(70 - d * 40), k = 1.25 - d * 0.75;
+      R(0, y + 4, W, 1, '#cdbb9c'); for (let x = -((fc * k) % sp); x < W; x += sp) R(Math.round(x), y, Math.max(3, Math.round(10 - d * 6)), 2, '#fff3d0'); } }
+  for (const f of stFar()){ const x = Math.round(f.u - fc), sp = SPR['st_far' + f.i]; if (!sp || !sp.img) continue; const w = Math.round(sp.w * ST_FFK) + 1, h = Math.round(sp.h * ST_FFK); if (x > W || x + w < 0) continue; ctx.drawImage(sp.img, x, ST_FB - h, w, h); }
   { const B = ST_META.bal, nc = S.camX * 0.48, yb = ST_F0 - 12, BK = 0.72, BW = Math.round(B.w[0] * BK);   // BK: the balcony is drawn at the scale its depth calls for, people on it about half Moe's lane   // the balcony row: drawn strips in a shuffled order, a mirror column over every join
     if (!S.balSeq){ S.balSeq = [0]; for (let k = 1; k < 80; k++) S.balSeq.push((S.balSeq[k - 1] + 1 + h1(k * 13 + 5) % 3) % 4); }
     const k0 = Math.floor(nc / BW);
