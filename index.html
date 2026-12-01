@@ -660,8 +660,8 @@ function newRun(stage, carry){
     Object.assign(S.moe, { y: y0, prevY: y0, grind: s0, state: 'ride', grounded: false });
   }
   if (gameMode === 'story' && st === STORE){ const L = LEVELS[STORE].len; S.forced = S.forced.filter(f => f.k !== 'goldvent' && f.k !== 'goldbench' && f.k !== 'goldrun');   // both pairs of gold high-tops are in the shoe salon
-    [0.69, 0.745].forEach(f => S.forced.push({ x: L * f, k: 'stgold' })); [0.33, 0.395].forEach(f => S.forced.push({ x: L * f, k: 'stfount' })); S.forced.push({ x: L * 0.84, k: 'stpiano' }); [[0.24, 'stvault'], [0.455, 'stchamp'], [0.53, 'stchamp'], [0.505, 'strush'], [0.6, 'stcar'], [0.715, 'strush'], [0.8, 'sthorse']].forEach(([f, k]) => S.forced.push({ x: L * f, k }));
-    S.forced.sort((a, b) => a.x - b.x); S.stFar = null; S.stMid = null; S.stCnt = null; S.balSeq = null; S.balWalk = null; S.balFB = null; S.stDeck = null; S.stStaffN = 0; S.stSeen = []; S.stUsed = {}; S.piano = null; S.stFg = []; S.notes = []; S.flying = []; S.bagT = 0; S.stLand = 0; S.mnqD = null; S.tvCv = null; }
+    [0.69, 0.745].forEach(f => S.forced.push({ x: L * f, k: 'stgold' })); [0.33, 0.395].forEach(f => S.forced.push({ x: L * f, k: 'stfount' })); S.forced.push({ x: L * 0.84, k: 'stpiano' }); [[0.24, 'stvault'], [0.455, 'stchamp'], [0.53, 'stchamp'], [0.6, 'stcar'], [0.8, 'sthorse']].forEach(([f, k]) => S.forced.push({ x: L * f, k }));
+    S.forced.sort((a, b) => a.x - b.x); S.stFar = null; S.stMid = null; S.stCnt = null; S.balSeq = null; S.balWalk = null; S.balFB = null; S.stDeck = null; S.stStaffN = 0; S.stSeen = []; S.stUsed = {}; S.piano = null; S.stFg = []; S.notes = []; S.flying = []; S.bagT = 0; S.stLand = 0; S.mnqD = null; S.tvCv = null; S.nCv = null; }
   if (gameMode === 'story' && st === SEWER){ const L = LEVELS[SEWER].len; S.forced.forEach(f => { if (f.k === 'goldrun') f.k = 'goldvent'; });   // no pigeons down here: the second pair of gold high-tops comes off a steam vent too
   [0.2, 0.5, 0.8].forEach(f => S.forced.push({ x: L * f, k: 'sturt' })); [0.42, 0.7].forEach(f => S.forced.push({ x: L * f, k: 'splank' })); [0.2, 0.37, 0.53, 0.66, 0.85].forEach(f => S.forced.push({ x: L * f, k: 'ssteam' })); S.forced.sort((a, b) => a.x - b.x); S.swim = [0.18, 0.46, 0.78].map(f => ({ k: 'gator', x: L * f + W, vx: -55 })).concat([{ k: 'fin', x: L * 0.6 + W, vx: -55 }]); S.swimNext = 600; }
   if (gameMode === 'story' && st === ROOF){
@@ -2863,10 +2863,12 @@ function stShopper(x, v, g){ if (!S.stDeck){ const n = ST_META.shoppers.length; 
   const kid = k === 2 ? 3 : k === 10 ? 11 : -1; if (kid < 0) return a;   // a child walks right behind their mother or grandmother
   const p = S.objs[S.objs.length - 1], C = ST_META.shoppers[kid]; obj('rat', p.x + p.w + 6, { vx, skin: 'st_sh', w: Math.round(C[0] * 0.6), h: C[1] - 4, y: GROUND - C[1] + 4, ph: p.ph, v: kid }); return a + C[0] + 10; }
 function stFbox(x, v, g){ S.stLand = 1; const k = S.rng() < 0.5 ? 0 : 1, fh = ST_META.fbox[k][1] - 4, b = obj('stfbox', x + g, { v: k, w: ST_META.fbox[k][0] - 4 }); b.top = GROUND - fh; b.h = fh; b.y = b.top; for (let i = 0; i < 3; i++) token(b.x + 8 + i * 20, b.top - 21); return g + b.w + 70; }   // a flower box in the aisle: grind its rim
+function stMnq(x, v, g){ if (!S.mnqD || !S.mnqD.length){ S.mnqD = Array.from({ length: ST_META.mnq }, (_, i) => i); for (let i = S.mnqD.length - 1; i > 0; i--){ const j = Math.floor(S.rng() * (i + 1)); [S.mnqD[i], S.mnqD[j]] = [S.mnqD[j], S.mnqD[i]]; } } return stStill(x, v, g, 'st_mnq', 20, 72, { v: S.mnqD.pop() }); }
 function stObj(x, v, g){ const z = stZone(x), r = S.rng();
   if (z === 6) return r < 0.6 ? stStill(x, v, g, 'st_box', 38, 72, { v: 0 }) : stStill(x, v, g, 'st_box', 28, 92, { v: 1 });
   if (z === 7 && x / LEVELS[STORE].len > ST_ZF[7] + 0.015){ if (r < 0.28) return stWalker(x, v, g, 'st_rc', -150, 38, 18); if (r < 0.52) return stWalker(x, v, g, 'st_robot', -24, 28, 40); return stWalker(x, v, g, 'st_ball', -60, 22, 22, { ph: S.rng() * 2 }); }
-  if (r < (z === 4 ? 0.3 : 0.1)){ if (!S.mnqD || !S.mnqD.length){ S.mnqD = Array.from({ length: ST_META.mnq }, (_, i) => i); for (let i = S.mnqD.length - 1; i > 0; i--){ const j = Math.floor(S.rng() * (i + 1)); [S.mnqD[i], S.mnqD[j]] = [S.mnqD[j], S.mnqD[i]]; } } return stStill(x, v, g, 'st_mnq', 20, 72, { v: S.mnqD.pop() }); }
+  if (r < (z === 4 ? 0.2 : 0.06)) return stMnq(x, v, g);
+  if (false){ if (!S.mnqD || !S.mnqD.length){ S.mnqD = Array.from({ length: ST_META.mnq }, (_, i) => i); for (let i = S.mnqD.length - 1; i > 0; i--){ const j = Math.floor(S.rng() * (i + 1)); [S.mnqD[i], S.mnqD[j]] = [S.mnqD[j], S.mnqD[i]]; } } return stStill(x, v, g, 'st_mnq', 20, 72, { v: S.mnqD.pop() }); }
   if (r < 0.25) return stFbox(x, v, g); if (r < 0.42) return stStill(x, v, g, 'st_urn', 34, 56, { v: S.rng() < 0.5 ? 0 : 1 }); if (r < 0.85) return stCase(x, v, g);
   if (z === 2 && r < 0.8) return stStill(x, v, g, 'st_vase', 25, 58, { v: S.rng() < 0.5 ? 0 : 1 });
   return stCase(x, v, g); }
@@ -2874,13 +2876,11 @@ function stSpawn(x, v, g){
   if (S.stLand){ S.stLand = 0; for (let i = 0; i < 3; i++) token(x + 60 + i * 50, GROUND - 21); return Math.round(v * 0.75); }   // landing room
   const z = stZone(x), r = S.rng();
   if (z === 0){ for (let i = 0; i < 4; i++) token(x + 80 + i * 40, GROUND - 21); return 260; }
-  const SP = { 1: [['st_perf', () => stStill(x, v, g, 'st_perf', 26, 70)]], 2: [['st_guard', () => stWalker(x, v, g, 'st_guard', -34, 31, 74)]],
-    4: [['st_rack', () => stWalker(x, v, g, 'st_rack', -40, 67, 67)]],
-    5: [['st_gift', () => stWalker(x, v, g, 'st_gift', -26, 36, 79)]],
-    8: [['st_clean', () => { const a = stWalker(x, v, g, 'st_clean', -28, 31, 72), o = S.objs[S.objs.length - 1]; S.wets.push({ a: o.x + 40, b: o.x + 230, warned: false, st: true }); return a + 120; }], ['st_tour', () => stWalker(x, v, g, 'st_tour', -36, 96, 74)]] };
+  const guard = (k) => [k, () => stWalker(x, v, g, 'st_guard', -20, 31, 74, { torch: 1 })], clean = (k) => [k, () => { const a = stWalker(x, v, g, 'st_clean', -18, 31, 72), o = S.objs[S.objs.length - 1]; S.wets.push({ a: o.x + 40, b: o.x + 230, warned: false, st: true }); return a + 120; }];
+  const SP = { 1: [guard('g1')], 3: [clean('c3')], 4: [guard('g4')], 5: [clean('c5')], 6: [guard('g6')], 8: [clean('c8'), guard('g8')] };   // the night shift: a guard with a torch now and then, a cleaner and a wet floor
   const sp = (SP[z] || []).filter(q => !(S.stUsed || {})[q[0]]);
   if (sp.length && r < 0.3){ const q = sp[Math.floor(S.rng() * sp.length)]; stOnce(q[0]); return q[1](); }
-  if (r < (z === 7 ? 0.4 : 0.6)) return stShopper(x, v, g * 1.15);   // shoppers all the way through, toy department included
+  if (r < (z === 7 ? 0.15 : 0.32)) return stMnq(x, v, g);   // the mannequins, more of them now the store is empty
   return stObj(x, v, g);
 }
 function stGlass(x, y, w, h){   // see-through glass: a pale blue tint with the mirror-column streaks
@@ -2944,7 +2944,8 @@ function drawStoreFolk(o, cx, by){
   const bt = o.bounced ? S.t - o.bounced : 9, d = o.x - (S.camX + S.moe.sx), an = S.anim, wk = n => Math.floor(an * 6 + (o.ph || 0) * 3) % n, b1 = by + 1;
   switch (o.skin){
     case 'st_perf': { if (o.spray) stCloud(o, cx); const fr = bt < 1 ? 0 : d < 260 && d > -40 ? (d < 170 ? 3 : d < 215 ? 2 : 1) : 0; spr('st_perf' + fr, cx, b1); return; }   // she steps out from her counter with the atomiser
-    case 'st_guard': { o.vx = bt < 1.2 ? 0 : -34; const fr = bt < 1.2 ? 3 : (d < 70 && d > -30) ? 4 : [0, 1, 2, 1][wk(4)]; spr('st_guard' + fr, cx, b1); return; }
+    case 'st_guard': { if (o.torch){ spr('st_guard' + [0, 1, 2, 1][Math.floor(an * 4) % 4], cx, b1); return; }   // the night round, slow, torch first
+      o.vx = bt < 1.2 ? 0 : -34; const fr = bt < 1.2 ? 3 : (d < 70 && d > -30) ? 4 : [0, 1, 2, 1][wk(4)]; spr('st_guard' + fr, cx, b1); return; }
     case 'st_clean': { o.vx = bt < 1.2 ? 0 : -28; spr('st_clean' + (bt < 1.2 ? 3 : [0, 1, 2, 1][wk(4)]), cx, b1); return; }
     case 'st_rack': { o.vx = bt < 1.5 ? 0 : -40; spr('st_rack' + (bt < 1.5 ? 4 : (d < 80 && d > -40) ? 3 : [0, 1, 2, 1][wk(4)]), cx, b1); return; }
     case 'st_gift': { let fr; if (o.hit || bt < 9){ const tt = S.t - (o.fallT || (o.fallT = S.t)); fr = tt < 0.35 ? 3 : 4; o.vx = 0; } else fr = (d < 90 && d > -30) ? 2 : wk(2); spr('st_gift' + fr, cx, b1); return; }
@@ -2952,7 +2953,7 @@ function drawStoreFolk(o, cx, by){
     case 'st_mann': { if (!o.live){ spr('st_mann' + (o.v || 0), cx, b1); return; }
       let fr; if (bt < 1.2) fr = 3; else if (d > 230 && !o.go) fr = Math.floor(an * 2) % 7 === 0 ? 4 : 3; else { if (!o.go) o.go = S.t; const tt = S.t - o.go; fr = tt < 0.35 ? 5 : 6; o.vx = tt < 0.35 ? 0 : -30; } spr('st_mann' + fr, cx, b1); return; }   // one of the dummies is a man in a silver suit
     case 'st_sh': spr('st_sh' + (o.v || 0) + '_' + wk(4), cx + Math.round(o.w / 2), b1, 'center'); return;
-    case 'st_mnq': spr('st_mnq' + (o.v || 0), cx, b1); return;
+    case 'st_mnq': { const sp = SPR['st_mnq' + (o.v || 0)]; if (!sp || !sp.img) return; const past = o.x + o.w < S.camX + S.moe.sx - 40; if (past && !o.turned){ o.turned = S.t; } drawScaled(sp, cx, b1 + 1, 1, !!o.turned && S.t - o.turned > 0.25); return; }   // ...and when you look back, it has turned round
     case 'st_rush': spr('st_rush' + (o.v || 0) + '_' + (Math.floor(an * 11 + (o.ph || 0) * 4) % 4), cx + Math.round(o.w / 2), b1, 'center'); return;
     case 'st_wk': spr('st_wk' + (o.v || 0) + '_' + wk(4), cx + Math.round(o.w / 2), b1, 'center'); return;
     case 'st_urn': spr('st_urn' + (o.v || 0), cx, b1); return;
@@ -2988,7 +2989,7 @@ function stCounters(){   // groups of glass counters along the aisle: different 
     if (z === 3){ if (!once('grand', 420)) u += 600; continue; }
     if (z === 5 && once('tv', 210)) continue;
     if (z === 6 && once('elev', 130)) continue;
-    if (z === 4 && u / ST_CPF > L * 0.47 && once('glam', 300)) continue;
+
     if (Math.abs(u / ST_CPF - L * 0.84 - 700) < 800){ u += 300; continue; }   // open floor around the big piano
     if (z === 7 && u / ST_CPF > L * 0.775 && !out.some(g => g.toy)){ const tw = SPR.st_toyland ? Math.round(SPR.st_toyland.w * 0.88) : 470; out.push({ u, w: tw, toy: 1, pcs: [], staff: -1 }); u += tw + 260 + h1(n * 7) % 300; continue; }   // the toy department: podiums, a train set and balloons under a TOYLAND banner
     const pcs = [], np = 1 + h1(n * 5) % 3; let w = 0;
@@ -3034,8 +3035,8 @@ function stSet(g, x, fl){ const k = 0.88, d = (sp, dx, fx) => drawScaled(sp, x +
       ctx.drawImage(S.tvCv, 0, 0, S.tvCv.width, S.tvCv.height, rx, ry, rw, rh); ctx.globalAlpha = 0.22; R(rx, ry, rw, rh, '#9fb4c8'); ctx.globalAlpha = 0.25; for (let y = ry; y < ry + rh; y += 2) R(rx, y, rw, 1, '#20283a'); ctx.globalAlpha = 1; }
     return; }
   if (g.set === 'grand'){ const gp = SPR.st_grand; if (!gp || !gp.img) return; d(gp, 0); const near = x > 40 && x < W - 60;
-    { const j = near ? Math.floor(S.anim * 5) % 2 : 0, ps = SPR['st_pianist' + j]; if (ps && ps.img) drawScaled(ps, x + Math.round((ST_META.keyx - 6 - ST_META.handx[0]) * k), fl - Math.round((ST_META.keyy - ST_META.handy[0]) * k), k, false); }   // seated at the keyboard, hands on the keys
-    if (near && x < W * 0.55 && !g.played){ g.played = 1; [72, 76, 79, 84, 79, 76, 72].forEach((n, i) => setTimeout(() => beep(440 * Math.pow(2, (n - 69) / 12), 0.25, 'triangle', 0.05), i * 110)); MUS.duck = S.t + 0.9; }
+    { const j = near ? Math.floor(S.anim * 5) % 2 : 0, ps = ST_NIGHT ? null : SPR['st_pianist' + j]; if (ps && ps.img) drawScaled(ps, x + Math.round((ST_META.keyx - 6 - ST_META.handx[0]) * k), fl - Math.round((ST_META.keyy - ST_META.handy[0]) * k), k, false); }   // seated at the keyboard, hands on the keys
+    if (!ST_NIGHT && near && x < W * 0.55 && !g.played){ g.played = 1; [72, 76, 79, 84, 79, 76, 72].forEach((n, i) => setTimeout(() => beep(440 * Math.pow(2, (n - 69) / 12), 0.25, 'triangle', 0.05), i * 110)); MUS.duck = S.t + 0.9; }
     return; }
   if (g.set === 'glam'){ const st = SPR['st_star' + (Math.floor(S.anim * 0.8 + 0.3) % 2)]; if (st && st.img) d(st, 220, true);   // she turns to the cameras   // the glamour star and the press: flash, flash, flash
     for (let i = 0; i < 4; i++){ const ph = (S.anim * 1.7 + i * 0.37 + h1(i * 5) % 7 * 0.11) % 1, fl2 = ph < 0.08, sp = SPR['st_photo' + i + '_' + (fl2 ? 1 : 0)]; if (!sp || !sp.img) continue;
@@ -3074,13 +3075,13 @@ function drawStoreWall(){
     if (!S.balWalk){ S.balWalk = []; const n = ST_META.shoppers.length; for (let i = 0; i < 70; i++){ const k = h1(i * 17 + 9) % n; if (k === 3 || k === 11) continue; S.balWalk.push({ u: i * 430 + h1(i * 5) % 200, k, dir: h1(i * 3) % 2 ? 1 : -1, sp: 18 + h1(i * 7) % 16, ph: h1(i) % 4 });
         if (h1(i * 11 + 2) % 3 < 2) S.balWalk.push({ u: i * 430 + 215 + h1(i * 9) % 160, staff: (i * 3 + h1(i * 13)) % 8, dir: h1(i * 19) % 2 ? 1 : -1, sp: 26 + h1(i * 23) % 14, ph: h1(i * 29) % 4 }); }   // staff in burgundy hurry between them
       S.balFB = []; for (let i = 0; i < 24; i++) S.balFB.push({ u: 260 + i * 820 + h1(i * 37) % 300, p: (i + h1(i * 41)) % 4, T: 7 + h1(i * 43) % 5, ph: h1(i * 47) % 12 }); }
-    for (const f of S.balFB){ const x = Math.round(f.u - nc); if (x < -40 || x > W + 40) continue;   // staff walking into and out of the balcony's depth
+    for (const f of (ST_NIGHT ? [] : S.balFB)){ const x = Math.round(f.u - nc); if (x < -40 || x > W + 40) continue;   // staff walking into and out of the balcony's depth
       const c = ((S.t + f.ph) % (2 * f.T)) / f.T, away = c < 1, d = away ? c : 2 - c, pair = f.p < ST_META.walk.pair;
       if (!pair && !away) continue;
       const fr = (Math.floor(S.anim * 5) + f.p) % 4, sp = SPR[(away ? 'st_wa' : 'st_wt') + f.p + '_' + fr]; if (!sp || !sp.img) continue;
       const a = pair ? 1 : Math.min(1, (1 - d) * 5, d * 8 + 0.15); ctx.globalAlpha = Math.max(0, Math.min(1, a));
       drawScaled(sp, x, Math.round(yb - 3 - d * 12), 0.7 - d * 0.16, false); ctx.globalAlpha = 1; }
-    for (const w of S.balWalk){ const u = w.u + w.dir * w.sp * S.t, x = Math.round(u - nc); if (x < -60 || x > W + 60) continue;   // shoppers strolling along the front of the balcony
+    for (const w of (ST_NIGHT ? [] : S.balWalk)){ const u = w.u + w.dir * w.sp * S.t, x = Math.round(u - nc); if (x < -60 || x > W + 60) continue;   // shoppers strolling along the front of the balcony
       const fr = (Math.floor(S.anim * (w.staff >= 0 ? 6 : 5)) + w.ph) % 4, sp = w.staff >= 0 ? SPR['st_wk' + w.staff + '_' + fr] : SPR['st_sh' + w.k + '_' + fr]; drawScaled(sp, x, yb - 2, 0.7, w.dir > 0); }
     for (let k = k0; k <= k0 + 3; k++){ const x = Math.round(k * BW - nc); if (x > -60 && x < W + 60) stColumn(x, ST_F0 - 10, 0.5); } }
   { const nc = S.camX * 0.48, k0c = Math.floor((nc - 360) / 640);   // crystal chandeliers between the signs, hanging over the balcony
@@ -3095,18 +3096,18 @@ function drawStoreWall(){
       R(x + 8, 0, 2, y, '#6a5a48'); R(x + tw - 10, 0, 2, y, '#6a5a48'); R(x - 1, y - 1, tw + 2, 18, '#5a4636'); R(x, y, tw, 16, '#efe6d6'); R(x, y + 14, tw, 2, '#cbbca4');
       text(t, x + tw / 2, y + 4, 8, '#5a3a2a', 'center'); } }
   const cc = S.camX * ST_CPF, ms = S.moe.sx;
-  ctx.globalAlpha = 0.28; R(0, 0, W, ST_CB + 2, '#24142c'); ctx.globalAlpha = 1;   // a dusky veil over the hall and the balcony, so Moe's lane stands out
+  ctx.globalAlpha = 0.5; R(0, 0, W, ST_CB + 2, '#0c1030'); ctx.globalAlpha = 1;   // a dusky veil over the hall and the balcony, so Moe's lane stands out
   for (const g of stCounters()){ const gx = Math.round(g.u - cc); if (gx > W + 10 || gx + g.w < -80) continue;
     if (g.toy){ const ty = SPR.st_toyland; if (ty && ty.img) drawScaled(ty, gx, ST_CB + 2, 0.88, false); else stToyland(gx, ST_CB); continue; }
     if (g.set){ stSet(g, gx, ST_CB); continue; }
-    if (g.staff >= 0){ const fr = Math.abs(gx + g.sx - ms) < 70 && S.mode === 'play' ? 1 : 0, sp = SPR['st_staff' + g.staff + '_' + fr]; if (sp && sp.img) ctx.drawImage(sp.img, gx + g.sx, ST_CB - 4 - sp.h); }
+    if (false && g.staff >= 0){ const fr = Math.abs(gx + g.sx - ms) < 70 && S.mode === 'play' ? 1 : 0, sp = SPR['st_staff' + g.staff + '_' + fr]; if (sp && sp.img) ctx.drawImage(sp.img, gx + g.sx, ST_CB - 4 - sp.h); }
     for (const p of g.pcs){ const sp = SPR[p.nm]; if (!sp || !sp.img) continue; const x = gx + p.x, top = ST_CB - sp.h;
       ctx.drawImage(sp.img, x, top); stGlass(x + 3, top + 3, sp.w - 6, ST_META.cnt.floor - 4); const fl = top + ST_META.cnt.floor, slots = p.wares.length;
       p.wares.forEach((wi, j) => { const wp = SPR['st_ware' + wi]; if (wp && wp.img) ctx.drawImage(wp.img, Math.round(x + 6 + (j + 0.5) * (sp.w - 12) / slots - wp.w / 2), fl - wp.h); });
       for (let j = 0; j < slots; j += 2){ const wp = SPR['st_ware' + p.wares[(j + 1) % slots]]; if (wp && wp.img) ctx.drawImage(wp.img, Math.round(x + 6 + (j + 0.5) * (sp.w - 12) / slots - wp.w / 2), top + 2 - wp.h); } }   // more on display on top of the glass
     const lp = SPR.st_lamp, p0 = g.pcs[0], s0 = p0 && SPR[p0.nm]; if (lp && lp.img && s0 && g.lamp){ ctx.drawImage(lp.img, gx + 6, ST_CB - s0.h - lp.h + 2); }
     const rg = SPR.st_reg; if (rg && rg.img && s0 && g.reg) ctx.drawImage(rg.img, gx + g.w - rg.w - 10, ST_CB - s0.h - rg.h + 2); }
-  ctx.globalAlpha = 0.16; R(0, 0, W, ST_CB + 2, '#24142c'); ctx.globalAlpha = 1;   // and a lighter one over the counter row behind the aisle
+  ctx.globalAlpha = 0.3; R(0, 0, W, ST_CB + 2, '#0c1030'); ctx.globalAlpha = 1;   // and a lighter one over the counter row behind the aisle
 }
 const ST_ZOOM = 1.15;
 function drawStoreBG(){ const m = S.moe; if (m){ if (!S.tvCv){ S.tvCv = document.createElement('canvas'); S.tvCv.width = 60; S.tvCv.height = 46; } const Z = ST_ZOOM, ay = GROUND - 60; S.tvCv.getContext('2d').drawImage(ctx.canvas, Math.round(m.sx - 30 * Z), Math.round(ay + (m.y - 58 - ay) * Z), Math.round(60 * Z), Math.round(46 * Z), 0, 0, 60, 46); }   // last frame, round Moe: the feed for the TV wall
@@ -3134,16 +3135,30 @@ function drawStoreFloor(){   // polished marble in perspective: the wall and the
   for (const d of (S.drops || [])){ const sp = SPR['st_drop' + d.k]; if (sp && sp.img) ctx.drawImage(sp.img, Math.round(d.x - S.camX - sp.w / 2), Math.round(d.y - sp.h / 2)); }
   const p = S.piano; if (p){ const x = Math.round(p.x - S.camX), sp2 = SPR.st_piano; if (sp2 && sp2.img && x < W && x + sp2.w > 0){ ctx.drawImage(sp2.img, x, GROUND - 8); if (p.key >= 0){ ctx.globalAlpha = 0.55; { const kw = (sp2.w - 16) / 38; R(Math.round(x + 8 + p.key * kw), GROUND - 6, Math.round(kw), 28, '#ffd23a'); } ctx.globalAlpha = 1; } } }
 }
+const ST_NIGHT = true;
+function stNight(){ if (!S.nCv){ S.nCv = document.createElement('canvas'); S.nCv.width = W; S.nCv.height = H; } const c = S.nCv.getContext('2d'), m = S.moe;
+  c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.fillStyle = 'rgba(6,8,30,0.5)'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'destination-out';
+  const hole = (x, y, r, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(0.55, 'rgba(0,0,0,' + a * 0.7 + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
+  hole(m.sx, m.y - 26, 130, 1); hole(30 + GX + 10, GROUND - 22, 95, 0.9);   // Moe and Biscuit, in the light
+  const beams = [];
+  for (const o of S.objs){ const x = o.x - S.camX; if (x < -260 || x > W + 60) continue;
+    if (o.torch){ const hx = x + 4, hy = o.y + 26; beams.push([hx, hy]); c.fillStyle = 'rgba(0,0,0,0.85)'; c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx - 230, GROUND + 6); c.lineTo(hx - 120, GROUND + 14); c.closePath(); c.fill(); hole(hx - 150, GROUND - 2, 60, 0.8); }
+    if (o.type === 'stpiano' || o.type === 'stfount' || o.type === 'stcar' || o.type === 'stvault') hole(x + (o.w || 100) / 2, GROUND - 60, 150, 0.8);
+    if (o.type === 'stcase') hole(x + o.w / 2, o.top - 4, 70, 0.6); }
+  c.globalCompositeOperation = 'source-over'; ctx.drawImage(S.nCv, 0, 0);
+  ctx.globalCompositeOperation = 'lighter'; for (const [hx, hy] of beams){ ctx.globalAlpha = 0.12; ctx.fillStyle = '#fff2b0'; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - 230, GROUND + 6); ctx.lineTo(hx - 120, GROUND + 14); ctx.closePath(); ctx.fill(); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
 function drawStoreFG(){   // close to the camera, sparse: now and then a column or a palm
   if (gameMode !== 'story') return;
+
   for (const n of (S.notes || [])){ const t = S.t - n.t; if (t > 1.2) continue; const sp = SPR['st_note' + n.k]; if (sp && sp.img){ ctx.globalAlpha = Math.max(0, 1 - t / 1.2); ctx.drawImage(sp.img, Math.round(n.x - S.camX + Math.sin(t * 6) * 6), Math.round(n.y - t * 50)); ctx.globalAlpha = 1; } }
   if (S.notes && S.notes.length > 30) S.notes.splice(0, 10);
-  if (S.mode === 'clear') return;
+  if (S.mode === 'clear'){ if (ST_NIGHT && S.moe) stNight(); return; }
   const f = 1.4, sp = 2600, k0 = Math.floor((S.camX * f - 300) / sp);
   for (let k = k0; k <= k0 + 1; k++){ const nm = h1(k * 29 + 1) % 3 === 0 ? 'st_fgcol' : h1(k * 7 + 2) % 2 ? 'st_palm' : null; if (!nm) continue; const s2 = SPR[nm]; if (!s2 || !s2.img) continue;
     const x = Math.round(k * sp + 900 - S.camX * f), wx = S.camX + x + s2.w / 2; if (x > W || x + s2.w < -40) continue;
     { const kx = (k * sp + 900) / f; if (stZone(kx) === 3 || kx > LEVELS[STORE].len - W * 1.2) continue; }   // decided per piece, so one never blinks out on screen
     ctx.drawImage(s2.img, x, H + (nm === 'st_palm' ? 36 : 24) - s2.h); }
+  if (ST_NIGHT && S.moe && S.mode !== 'title') stNight();
 }
 function drawGraveGround(){   // night grass, a grey brick path seen a little from above (rows widen toward you), graves dug through it
   const RY = GROUND + 1, ROWS = [5, 6, 7, 8, 9, 10];
