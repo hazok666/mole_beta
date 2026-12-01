@@ -3011,9 +3011,9 @@ function drawStoreWall(){
       if (!pair && !away) continue;
       const fr = (Math.floor(S.anim * 5) + f.p) % 4, sp = SPR[(away ? 'st_wa' : 'st_wt') + f.p + '_' + fr]; if (!sp || !sp.img) continue;
       const a = pair ? 1 : Math.min(1, (1 - d) * 5, d * 8 + 0.15); ctx.globalAlpha = Math.max(0, Math.min(1, a));
-      drawScaled(sp, x, Math.round(yb - 3 - d * 10), 0.52 - d * 0.09, false); ctx.globalAlpha = 1; }
+      drawScaled(sp, x, Math.round(yb - 3 - d * 12), 0.7 - d * 0.16, false); ctx.globalAlpha = 1; }
     for (const w of S.balWalk){ const u = w.u + w.dir * w.sp * S.t, x = Math.round(u - nc); if (x < -60 || x > W + 60) continue;   // shoppers strolling along the front of the balcony
-      const fr = (Math.floor(S.anim * (w.staff >= 0 ? 6 : 5)) + w.ph) % 4, sp = w.staff >= 0 ? SPR['st_wk' + w.staff + '_' + fr] : SPR['st_sh' + w.k + '_' + fr]; drawScaled(sp, x, yb - 2, 0.52, w.dir > 0); }
+      const fr = (Math.floor(S.anim * (w.staff >= 0 ? 6 : 5)) + w.ph) % 4, sp = w.staff >= 0 ? SPR['st_wk' + w.staff + '_' + fr] : SPR['st_sh' + w.k + '_' + fr]; drawScaled(sp, x, yb - 2, 0.7, w.dir > 0); }
     for (let k = k0; k <= k0 + 3; k++){ const x = Math.round(k * BW - nc); if (x > -60 && x < W + 60) stColumn(x, ST_F0 - 10, 0.5); } }
   { const nc = S.camX * 0.48, k0c = Math.floor((nc - 360) / 640);   // crystal chandeliers between the signs, hanging over the balcony
     for (let q = (k0c) * 2; q <= (k0c + 2) * 2 + 1; q++){ const k = q >> 1, j = ((q % 3) + 3) % 3, sp = SPR['st_chand' + j]; if (!sp || !sp.img) continue; const cx = Math.round(k * 640 + (q & 1 ? 360 : 40) - nc), y = 14;
